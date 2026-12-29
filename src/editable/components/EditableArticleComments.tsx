@@ -67,8 +67,8 @@ export function EditableArticleComments({ slug, comments = [] }: { slug: string;
   const all = useMemo(() => [...stored, ...comments], [stored, comments])
 
   return (
-    <section className="mt-14 border-t border-[var(--tk-line)] pt-10">
-      <div className="flex items-center gap-2 text-lg font-semibold">
+    <section className="mt-14 border-t border-[var(--slot4-rule)] pt-10">
+      <div className="flex items-center gap-2 text-2xl font-semibold">
         <MessageCircle className="h-5 w-5 text-[var(--tk-accent)]" /> Comments
         <span className="text-[var(--tk-muted)]">({all.length})</span>
       </div>
@@ -78,22 +78,24 @@ export function EditableArticleComments({ slug, comments = [] }: { slug: string;
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="Your name (optional)"
+          aria-label="Your name (optional)"
           maxLength={60}
-          className="h-11 w-full rounded-lg border border-[var(--tk-line)] bg-[var(--tk-bg)] px-4 text-sm text-[var(--tk-text)] outline-none transition focus:border-[var(--tk-accent)]"
+          className="h-11 w-full border border-[var(--tk-line)] bg-[var(--tk-bg)] px-4 text-base text-[var(--tk-text)] outline-none transition focus:border-[var(--tk-accent)]"
         />
         <textarea
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder="Share your thoughts…"
+          aria-label="Comment"
           rows={3}
           maxLength={1500}
-          className="mt-3 w-full resize-y rounded-lg border border-[var(--tk-line)] bg-[var(--tk-bg)] px-4 py-3 text-sm leading-6 text-[var(--tk-text)] outline-none transition focus:border-[var(--tk-accent)]"
+          className="mt-3 w-full resize-y border border-[var(--tk-line)] bg-[var(--tk-bg)] px-4 py-3 text-base leading-6 text-[var(--tk-text)] outline-none transition focus:border-[var(--tk-accent)]"
         />
         <div className="mt-3 flex justify-end">
           <button
             type="submit"
             disabled={!text.trim()}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--tk-accent)] px-6 py-2.5 text-sm font-bold text-[var(--tk-on-accent)] transition hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-12 items-center gap-2 rounded-full bg-[var(--slot4-dark-bg)] px-7 text-base font-medium text-white transition hover:bg-[var(--slot4-page-text)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Send className="h-4 w-4" /> Post comment
           </button>
@@ -104,18 +106,18 @@ export function EditableArticleComments({ slug, comments = [] }: { slug: string;
         {all.map((comment) => (
           <div key={comment.id} className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-5">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--tk-accent-soft)] text-sm font-bold text-[var(--tk-accent)]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--slot4-cream)] text-base font-semibold">
                 {initial(comment.name)}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[var(--tk-text)]">{comment.name || 'Guest'}</p>
+                <p className="truncate text-base font-semibold text-[var(--tk-text)]">{comment.name || 'Guest'}</p>
                 {comment.createdAt ? <p className="text-xs text-[var(--tk-muted)]">{timeAgo(comment.createdAt)}</p> : null}
               </div>
             </div>
-            <p className="mt-3 whitespace-pre-line text-sm leading-6 text-[var(--tk-text)]">{comment.comment}</p>
+            <p className="mt-3 whitespace-pre-line text-base leading-6 text-[var(--tk-text)]">{comment.comment}</p>
           </div>
         ))}
-        {!all.length ? <p className="text-sm text-[var(--tk-muted)]">Be the first to comment.</p> : null}
+        {!all.length ? <p className="text-base text-[var(--tk-muted)]">Be the first to comment. Comments are saved in this browser only.</p> : null}
       </div>
     </section>
   )

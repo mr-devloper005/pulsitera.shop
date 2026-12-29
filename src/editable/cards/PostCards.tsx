@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, Clock3 } from 'lucide-react'
 import type { SitePost } from '@/lib/site-connector'
 import type { TaskKey } from '@/lib/site-config'
+import { CATEGORY_OPTIONS, normalizeCategory } from '@/lib/categories'
 import { editableDesignContract as dc, editablePalette as pal } from '@/editable/layouts/design-contract'
 
 export function getEditablePostImage(post?: SitePost | null) {
@@ -43,13 +44,60 @@ export function getEditableExcerpt(post?: SitePost | null, limit = 150) {
     (typeof content.body === 'string' && content.body) ||
     (typeof content.excerpt === 'string' && content.excerpt) ||
     ''
-  const clean = toPlainText(raw)
-  return clean.length > limit ? `${clean.slice(0, limit).trim()}...` : clean
+  // Headings read as run-on sentences once tags are stripped, so drop them first.
+  const clean = toPlainText(raw.replace(/<h([1-6])[^>]*>[\s\S]*?<\/h\1>/gi, ' ')) || toPlainText(raw)
+  return clean.length > limit ? `${clean.slice(0, limit).replace(/\s+\S*$/, '')}…` : clean
 }
 
 export function getEditableCategory(post?: SitePost | null) {
   const content = post?.content && typeof post.content === 'object' ? post.content as Record<string, unknown> : {}
   return (typeof content.category === 'string' && content.category) || post?.tags?.[0] || 'Featured'
+}
+
+/** Display name and canonical slug for a post's backend category, or null when it has none. */
+export function getPostTopic(post: SitePost): { name: string; slug: string } | null {
+  const value = getPostText(post, 'category')
+  if (!value) return null
+  const slug = normalizeCategory(value)
+  return CATEGORY_OPTIONS.find((item) => item.slug === slug) || { name: value, slug }
+}
+
+export function getPostText(post: SitePost, key: string) {
+  const content = post.content && typeof post.content === 'object' ? post.content as Record<string, unknown> : {}
+  const value = content[key]
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+export const getPostAuthor = (post: SitePost) => post.authorName?.trim() || getPostText(post, 'author')
+
+/** Reading time from the backend ("3 min"), or estimated from the body when it is missing. */
+export function getReadingMinutes(post: SitePost) {
+  const stated = parseInt(getPostText(post, 'readingTime'), 10)
+  if (stated > 0) return stated
+  const words = toPlainText(getPostText(post, 'body')).split(' ').filter(Boolean).length
+  return words ? Math.max(1, Math.round(words / 200)) : 0
+}
+
+export function dedupePosts(posts: SitePost[]) {
+  return Array.from(new Map([...posts].reverse().map((post) => [post.title.trim().toLowerCase() || post.slug, post])).values()).reverse()
+}
+
+export function AuthorLine({ post, className = '' }: { post: SitePost; className?: string }) {
+  const author = getPostAuthor(post)
+  const minutes = getReadingMinutes(post)
+  if (!author && !minutes) return null
+  return (
+    <p className={`flex min-w-0 items-center gap-3 text-[15px] font-medium ${className}`}>
+      {author ? (
+        <>
+          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--slot4-cream)] text-sm font-semibold text-[var(--slot4-dark-bg)]">{author.charAt(0).toUpperCase()}</span>
+          <span className="truncate">{author}</span>
+        </>
+      ) : null}
+      {author && minutes ? <span aria-hidden="true">·</span> : null}
+      {minutes ? <span className="shrink-0">{minutes} min read</span> : null}
+    </p>
+  )
 }
 
 export function postHref(task: TaskKey, post: SitePost, route = `/${task}`) {

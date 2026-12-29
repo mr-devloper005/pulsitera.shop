@@ -31,8 +31,8 @@ const saveSession = (user: Pick<LocalUser, 'name' | 'email'>) => {
   window.dispatchEvent(new Event('slot4-auth-change'))
 }
 
-const inputClass = 'h-12 w-full rounded-lg border border-[var(--editable-border)] bg-[var(--slot4-surface-bg)] px-4 text-sm font-medium text-[var(--slot4-page-text)] outline-none transition placeholder:text-[var(--slot4-muted-text)] focus:border-[var(--slot4-accent)]'
-const buttonClass = 'inline-flex h-12 w-full items-center justify-center rounded-lg bg-[var(--slot4-accent)] px-6 text-sm font-bold text-[var(--slot4-on-accent)] transition hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60'
+const inputClass = 'w-full h-12 border border-[#8b897c] bg-white px-4 text-base text-[var(--slot4-page-text)] outline-none transition focus:border-[var(--slot4-page-text)] focus:ring-1 focus:ring-[var(--slot4-page-text)]'
+const buttonClass = 'mt-2 inline-flex w-full h-12 items-center justify-center gap-2 rounded-full bg-[var(--slot4-dark-bg)] px-9 text-[17px] font-medium text-white transition hover:bg-[var(--slot4-page-text)] disabled:cursor-not-allowed disabled:opacity-60'
 
 export function EditableLocalLoginForm() {
   const router = useRouter()
@@ -58,9 +58,9 @@ export function EditableLocalLoginForm() {
 
   return (
     <form className="mt-6 grid gap-4" onSubmit={submit}>
-      <input className={inputClass} type="email" placeholder="Email address" value={email} onChange={(event) => setEmail(event.target.value)} required />
-      <input className={inputClass} type="password" placeholder="Password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-      {message ? <p className={`rounded-lg px-4 py-3 text-sm font-semibold ${status === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-[var(--slot4-accent-soft)] text-[var(--slot4-accent)]'}`}>{message}</p> : null}
+      <input className={inputClass} type="email" placeholder="Email address" aria-label="Email address" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+      <input className={inputClass} type="password" placeholder="Password" aria-label="Password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+      {message ? <p role="status" className={`px-4 py-3 text-base font-medium ${status === 'success' ? 'bg-[var(--slot4-cream)]' : 'bg-red-50 text-red-800'}`}>{message}</p> : null}
       <button type="submit" className={buttonClass}>{pagesContent.auth.login.submitLabel}</button>
     </form>
   )
@@ -99,10 +99,10 @@ export function EditableLocalSignupForm() {
 
   return (
     <form className="mt-6 grid gap-4" onSubmit={submit}>
-      <input className={inputClass} placeholder="Full name" value={name} onChange={(event) => setName(event.target.value)} required />
-      <input className={inputClass} type="email" placeholder="Email address" value={email} onChange={(event) => setEmail(event.target.value)} required />
-      <input className={inputClass} type="password" placeholder="Password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-      {message ? <p className={`rounded-lg px-4 py-3 text-sm font-semibold ${status === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-[var(--slot4-accent-soft)] text-[var(--slot4-accent)]'}`}>{message}</p> : null}
+      <input className={inputClass} placeholder="Full name" aria-label="Full name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required />
+      <input className={inputClass} type="email" placeholder="Email address" aria-label="Email address" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+      <input className={inputClass} type="password" placeholder="Password" aria-label="Password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+      {message ? <p role="status" className={`px-4 py-3 text-base font-medium ${status === 'success' ? 'bg-[var(--slot4-cream)]' : 'bg-red-50 text-red-800'}`}>{message}</p> : null}
       <button type="submit" className={buttonClass}>{pagesContent.auth.signup.submitLabel}</button>
     </form>
   )
