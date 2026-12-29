@@ -1,28 +1,22 @@
-import { SITE_CONFIG } from '@/lib/site-config'
+import Link from 'next/link'
 import { pagesContent } from '@/editable/content/pages.content'
 import { EditableSiteShell } from '@/editable/shell/EditableSiteShell'
+import { PageHeader } from '@/editable/shell/PageHeader'
 
 export default function AboutPage() {
+  const { title, description, values } = pagesContent.about
   return (
     <EditableSiteShell>
-      <main className="px-4 py-14 sm:px-6 lg:px-8">
-        <section className="mx-auto grid max-w-[var(--editable-container)] gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-          <article className="rounded-sm border border-[var(--editable-border)] bg-[var(--slot4-surface-bg)] p-8 lg:p-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--slot4-accent)]">{pagesContent.about.badge}</p>
-            <h1 className="editable-display mt-5 text-5xl font-semibold tracking-[-0.02em]">About {SITE_CONFIG.name}</h1>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-[var(--slot4-muted-text)]">{pagesContent.about.description}</p>
-            <div className="mt-8 space-y-4 text-sm leading-8 text-[var(--slot4-muted-text)]">
-              {pagesContent.about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            </div>
-          </article>
-          <aside className="space-y-4">
-            {pagesContent.about.values.map((value) => (
-              <div key={value.title} className="rounded-sm border border-[var(--editable-border)] bg-[var(--slot4-panel-bg)] p-6">
-                <h2 className="editable-display text-xl font-semibold">{value.title}</h2>
-                <p className="mt-3 text-sm leading-7 text-[var(--slot4-muted-text)]">{value.description}</p>
-              </div>
-            ))}
-          </aside>
+      <main>
+        <PageHeader title={title} description={description} />
+        <section className="mx-auto w-full max-w-[var(--editable-container)] px-5 py-6 sm:px-10 lg:py-14">
+          {values.map((value) => (
+            <article key={value.title} className="grid gap-4 border-b border-[var(--slot4-rule)] py-9 last:border-b-0 md:grid-cols-[1fr_1.3fr_auto] md:gap-12 lg:py-12">
+              <h2 className="text-2xl font-medium text-[var(--slot4-accent)] lg:text-[27px]">{value.title}</h2>
+              <p className="max-w-xl text-[17px] leading-8">{value.description}</p>
+              <Link href={value.href} className="h-fit w-fit border-b border-current pb-0.5 text-[17px] font-medium transition hover:opacity-70">{value.action}</Link>
+            </article>
+          ))}
         </section>
       </main>
     </EditableSiteShell>
